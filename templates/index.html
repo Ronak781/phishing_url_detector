@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard India | AI Phishing Website URL Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Top Emergency Helpline Strip -->
+    <div class="emergency-bar">
+        <span>Clicked a scam link or lost money? Call India National Cyber Helpline <strong>1930</strong> (24x7 Toll-Free) or report at</span>
+        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="brand">
+                <span class="brand-icon">&#128737;</span>
+                <div>
+                    <span class="brand-name">PhishGuard</span>
+                    <span class="brand-tag">ML Security Scanner</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#scanner">URL Scanner</a>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#learn">Learn Phishing</a>
+                <a href="#helpline">India Helpline</a>
+                <a href="#privacy">Privacy</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero & URL Scanner Section -->
+    <section id="scanner" class="hero">
+        <div class="container">
+            <div class="hero-header">
+                <span class="pill-badge">Powered by Random Forest Machine Learning</span>
+                <h1>Check Before You Click.<br>Detect Phishing Links Instantly.</h1>
+                <p class="hero-subtext">
+                    Paste any suspicious URL from SMS, WhatsApp, or email. Our ML model analyzes lexical URL features safely without opening the webpage and alerts IT or your email automatically if a threat is found.
+                </p>
+            </div>
+
+            <div class="scanner-card">
+                <form method="post" action="/" class="scanner-form">
+                    <div class="input-group">
+                        <label for="url">Website URL to Scan *</label>
+                        <input type="text" id="url" name="url" placeholder="https://example.com or paste suspicious link" required>
+                    </div>
+
+                    <div class="optional-row">
+                        <div class="input-group">
+                            <label for="name">Your Name (Optional)</label>
+                            <input type="text" id="name" name="name" placeholder="Enter your name">
+                        </div>
+                        <div class="input-group">
+                            <label for="email">Alert Email ID (Optional)</label>
+                            <input type="email" id="email" name="email" placeholder="Get warning email if phishing">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Scan Website URL</button>
+                </form>
+
+                <!-- Inline Privacy & Safety Notice -->
+                <p class="scanner-privacy-note">
+                    <strong>Privacy &amp; Safety Notice:</strong> Do not paste links containing personal passwords, OTPs, or private account tokens. Results are for informational guidance only and do not guarantee 100% website safety.
+                </p>
+
+                <!-- Live Prediction Result -->
+                {% if status == "Safe Link" %}
+                    <div class="result-box result-safe">
+                        <div class="result-title">&#9989; Safe Link Detected</div>
+                        <p class="result-url">{{ url }}</p>
+                        <p class="result-desc">No major lexical phishing patterns were found. Still verify the domain spelling before entering any login or payment details.</p>
+                    </div>
+                {% elif status == "Phishing Link" %}
+                    <div class="result-box result-phishing">
+                        <div class="result-title">&#9888;&#65039; High Risk: Phishing Link Detected!</div>
+                        <p class="result-url">{{ url }}</p>
+                        <p class="result-desc">Do NOT open this link or enter passwords, OTPs, or UPI PINs. An automated security warning email has been sent.</p>
+                        <div class="result-actions">
+                            <a href="https://sancharsaathi.gov.in/sfc" target="_blank" rel="noopener noreferrer" class="btn-danger-small">Report Link on Chakshu</a>
+                            <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" class="btn-outline-small">Report Fraud on cybercrime.gov.in</a>
+                        </div>
+                    </div>
+                {% elif status %}
+                    <div class="result-box result-warning">
+                        <div class="result-title">&#8505;&#65039; Input Required</div>
+                        <p class="result-desc">{{ status }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- User Dashboard Section -->
+    <section id="dashboard" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>User Security Dashboard</h2>
+                <p>Live overview of scanned URLs, threat distribution, and recent scan activity for this session.</p>
+            </div>
+
+            <!-- KPI Stat Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-total">
+                    <span class="stat-label">Total Scans</span>
+                    <div class="stat-value">{{ total_scans }}</div>
+                    <span class="stat-sub">URLs analyzed in session</span>
+                </div>
+                <div class="stat-card stat-safe">
+                    <span class="stat-label">Safe URLs</span>
+                    <div class="stat-value">{{ safe_count }}</div>
+                    <span class="stat-sub">{{ safe_percent }}% of total scans</span>
+                </div>
+                <div class="stat-card stat-phishing">
+                    <span class="stat-label">Phishing URLs</span>
+                    <div class="stat-value">{{ phishing_count }}</div>
+                    <span class="stat-sub">{{ phishing_percent }}% threat rate</span>
+                </div>
+            </div>
+
+            <!-- Graphs & Statistics -->
+            <div class="charts-grid">
+                <!-- Donut Chart (Pure CSS - Works Offline) -->
+                <div class="card chart-card">
+                    <h3>Safe vs. Phishing Ratio</h3>
+                    <div class="donut-wrapper">
+                        {% if total_scans > 0 %}
+                            <div class="donut-chart" style="--safe-pct: {{ safe_percent }}%;">
+                                <div class="donut-center">
+                                    <strong>{{ total_scans }}</strong>
+                                    <span>Scans</span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="donut-chart donut-empty">
+                                <div class="donut-center">
+                                    <strong>0</strong>
+                                    <span>No Data</span>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="dot dot-safe"></span>
+                                <span>Safe URLs: <strong>{{ safe_percent }}%</strong> ({{ safe_count }})</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="dot dot-phishing"></span>
+                                <span>Phishing URLs: <strong>{{ phishing_percent }}%</strong> ({{ phishing_count }})</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Chart Statistics -->
+                <div class="card chart-card">
+                    <h3>Threat Breakdown Statistics</h3>
+                    <div class="bar-group">
+                        <div class="bar-label-row">
+                            <span>Safe Links Share</span>
+                            <strong>{{ safe_percent }}%</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill bar-safe" style="width: {{ safe_percent }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="bar-group">
+                        <div class="bar-label-row">
+                            <span>Phishing Links Share</span>
+                            <strong>{{ phishing_percent }}%</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill bar-phishing" style="width: {{ phishing_percent }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="model-meta">
+                        <div><strong>Model:</strong> RandomForestClassifier</div>
+                        <div><strong>Features Checked:</strong> 10 Lexical URL Indicators</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Scan Activity Table -->
+            <div class="card table-card">
+                <h3>Recent Scan Activity</h3>
+                {% if recent_scans %}
+                    <div class="table-responsive">
+                        <table class="activity-table">
+                            <thead>
+                                <tr>
+                                    <th>Date &amp; Time</th>
+                                    <th>Scanned URL</th>
+                                    <th>Verdict</th>
+                                    <th>Email Alert</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recent_scans %}
+                                    <tr>
+                                        <td class="col-time">{{ item.time }}</td>
+                                        <td class="col-url">{{ item.url }}</td>
+                                        <td>
+                                            {% if item.status == "Safe Link" %}
+                                                <span class="badge badge-safe">Safe</span>
+                                            {% else %}
+                                                <span class="badge badge-phishing">Phishing</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.alert }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-state">No URLs scanned yet. Enter a website link in the scanner above to populate your dashboard.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Official Indian Government Cyber Security Helpline Section -->
+    <section id="helpline" class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <span class="pill-badge pill-red">Emergency Cyber Help - India</span>
+                <h2>Clicked a Phishing Link or Got Scammed?</h2>
+                <p>Act within the <strong>Golden Hour</strong>. Faster reporting increases the chance of freezing fraudulent bank or UPI transfers.</p>
+            </div>
+
+            <div class="helpline-grid">
+                <div class="card helpline-card highlight-card">
+                    <h3>National Cyber Fraud Helpline</h3>
+                    <div class="helpline-number">1930</div>
+                    <p>24x7 toll-free Government of India helpline for financial, UPI, banking, and card cyber frauds.</p>
+                    <a href="tel:1930" class="btn-danger">Call 1930 Now</a>
+                </div>
+
+                <div class="card helpline-card">
+                    <h3>National Cyber Crime Portal</h3>
+                    <p>Official Ministry of Home Affairs (I4C) portal to file online cybercrime complaints, upload screenshots/UTR, and track complaint status.</p>
+                    <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" class="btn-secondary">Visit cybercrime.gov.in</a>
+                </div>
+
+                <div class="card helpline-card">
+                    <h3>Sanchar Saathi (Chakshu)</h3>
+                    <p>Official DoT portal to report suspected phishing links, fake bank KYC SMS, WhatsApp scam links, and fraud calls before money is lost.</p>
+                    <a href="https://sancharsaathi.gov.in/sfc" target="_blank" rel="noopener noreferrer" class="btn-secondary">Report on Chakshu</a>
+                </div>
+
+                <div class="card helpline-card">
+                    <h3>CERT-In Incident Helpdesk</h3>
+                    <p>Indian Computer Emergency Response Team for reporting technical phishing campaigns and cyber incidents. Toll-Free: <strong>1800-11-4949</strong></p>
+                    <a href="https://www.cert-in.org.in/SecurityIncident.jsp" target="_blank" rel="noopener noreferrer" class="btn-secondary">Visit CERT-In Portal</a>
+                </div>
+            </div>
+
+            <!-- 3-Step Emergency Action Guide -->
+            <div class="card action-steps">
+                <h3>Immediate Steps If You Fell for a Scam</h3>
+                <div class="steps-grid">
+                    <div class="step-item">
+                        <span class="step-num">1</span>
+                        <div>
+                            <strong>Call 1930 Immediately</strong>
+                            <p>Keep your bank name, amount lost, date/time, and 12-digit UTR or transaction ID ready so authorities can alert the beneficiary bank.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-num">2</span>
+                        <div>
+                            <strong>Contact Your Bank &amp; Change Passwords</strong>
+                            <p>Block compromised debit/credit cards or UPI access immediately and reset passwords from a clean device.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-num">3</span>
+                        <div>
+                            <strong>File Written Complaint &amp; Save Proof</strong>
+                            <p>Submit full details with screenshots of the phishing URL, SMS, and payment receipts at <strong>cybercrime.gov.in</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learn About Phishing Section -->
+    <section id="learn" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Learn About Phishing &amp; Online Safety</h2>
+                <p>Understanding attacker tricks is your strongest defense against cyber scams.</p>
+            </div>
+
+            <!-- 1. What is Phishing -->
+            <div class="card info-banner">
+                <h3>What is Phishing?</h3>
+                <p>
+                    Phishing is a cyberattack where scammers impersonate trusted brands—such as banks (SBI, HDFC, ICICI), payment apps, government portals, or e-commerce sites—using fake links, emails, or text messages. Their goal is to trick you into revealing passwords, OTPs, UPI PINs, or card details, or downloading harmful files onto your device.
+                </p>
+            </div>
+
+            <!-- 2. Types of Phishing Attacks -->
+            <h3 class="sub-heading">Types of Phishing Attacks</h3>
+            <div class="learn-grid">
+                <div class="card learn-card">
+                    <h4>Email Phishing</h4>
+                    <p>Mass emails claiming your account is locked, KYC expired, or a refund is waiting, leading to a fake login page.</p>
+                </div>
+                <div class="card learn-card">
+                    <h4>Smishing (SMS Phishing)</h4>
+                    <p>Text messages with shortened links claiming unpaid electricity bills, fake traffic challans, or blocked bank accounts.</p>
+                </div>
+                <div class="card learn-card">
+                    <h4>Vishing (Voice Phishing)</h4>
+                    <p>Fraudulent phone calls pretending to be bank staff, courier agents, or officials pressuring you to share OTPs.</p>
+                </div>
+                <div class="card learn-card">
+                    <h4>Spear Phishing</h4>
+                    <p>Targeted messages personalized with your real name, college, or workplace details to appear convincing.</p>
+                </div>
+                <div class="card learn-card">
+                    <h4>Clone Websites</h4>
+                    <p>Near-identical copies of real banking or shopping portals hosted on slightly misspelled or strange domain extensions.</p>
+                </div>
+                <div class="card learn-card">
+                    <h4>Reward &amp; UPI Scams</h4>
+                    <p>Fake cashback, lottery, or job-offer links that trick users into entering their UPI PIN to "receive" money.</p>
+                </div>
+            </div>
+
+            <!-- 3. How to Identify Fake URLs -->
+            <h3 class="sub-heading">How to Identify Fake URLs</h3>
+            <div class="url-compare-grid">
+                <div class="card compare-safe">
+                    <h4>&#9989; Genuine URL Example</h4>
+                    <code>https://www.sbi.co.in/</code>
+                    <ul>
+                        <li>Starts with secure <strong>https://</strong></li>
+                        <li>Exact official domain spelling</li>
+                        <li>Clean, short address without urgent words</li>
+                    </ul>
+                </div>
+                <div class="card compare-fake">
+                    <h4>&#10060; Phishing URL Red Flags</h4>
+                    <code>http://https-www-sbi-verify-kyc.tk/login</code>
+                    <ul>
+                        <li>Uses fake <strong>http://https-</strong> or lacks HTTPS</li>
+                        <li>Extra hyphens, strange endings (<code>.tk</code>, <code>.xyz</code>, <code>.top</code>)</li>
+                        <li>Uses raw IP numbers (<code>192.168.x.x</code>) or <code>@</code> redirects</li>
+                        <li>Hides real destination behind shorteners (<code>bit.ly</code>)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 4. Online Safety Tips -->
+            <h3 class="sub-heading">Essential Online Safety Tips</h3>
+            <div class="tips-grid">
+                <div class="tip-box"><strong>1. Never Share OTP or UPI PIN:</strong> No genuine bank, police officer, or customer care agent will ever ask for your OTP, CVV, or UPI PIN.</div>
+                <div class="tip-box"><strong>2. Type Official Websites Manually:</strong> Instead of clicking links inside SMS or emails, open your browser and type the official site address yourself.</div>
+                <div class="tip-box"><strong>3. Enable 2-Factor Authentication:</strong> Turn on 2FA for Gmail, banking, and social accounts so a stolen password alone cannot unlock your account.</div>
+                <div class="tip-box"><strong>4. Avoid Unknown APK &amp; Screen-Share Apps:</strong> Never download apps sent over WhatsApp or install remote-access tools requested by callers.</div>
+                <div class="tip-box"><strong>5. Watch for Artificial Urgency:</strong> Threats like "Account blocked in 2 hours" or "Claim free gift now" are classic social engineering triggers.</div>
+                <div class="tip-box"><strong>6. Scan Suspicious Links First:</strong> Check unfamiliar URLs through a URL scanner before opening them on your phone or laptop.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety & Privacy Section -->
+    <section id="privacy" class="section section-alt">
+        <div class="container">
+            <div class="card privacy-card">
+                <h2>Safety &amp; Privacy Commitment</h2>
+                <div class="privacy-grid">
+                    <div>
+                        <h4>No Live Execution</h4>
+                        <p>PhishGuard checks URL text patterns (length, symbols, HTTPS prefix, suspicious terms) using a Machine Learning model without visiting or downloading content from the target link.</p>
+                    </div>
+                    <div>
+                        <h4>Minimal Data Handling</h4>
+                        <p>Your optional Name and Email ID are used solely to deliver a warning alert when a phishing link is detected. Scan history shown in the dashboard stays in temporary session memory.</p>
+                    </div>
+                    <div>
+                        <h4>Advisory Disclaimer</h4>
+                        <p>No automated detector catches 100% of zero-day phishing attacks. Always combine scanner results with personal caution and official verification.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <strong>PhishGuard</strong> — Phishing Website URL Detector
+                <p class="footer-sub">Built with Python, Flask, Scikit-Learn (RandomForestClassifier) &amp; SMTP Alerts.</p>
+
+            </div>
+            <div class="footer-links">
+                <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">Cybercrime Portal</a>
+                <a href="https://sancharsaathi.gov.in/sfc" target="_blank" rel="noopener noreferrer">Sanchar Saathi</a>
+                <a href="https://www.cert-in.org.in/" target="_blank" rel="noopener noreferrer">CERT-In</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 PhishGuard. Designed &amp; Developed by <strong>Ronak Chauhan </strong>.</p>
+        </div>
+
+    </footer>
+</body>
+</html>
