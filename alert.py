@@ -1,8 +1,8 @@
 import smtplib
 
 def send_warning_email(url, name, user_email):
-    sender_email = "ronakc1432@gmail.com"
-    app_password = "aiwouhhhpanlpkix"
+    sender_email = "ronak@gmail.com"
+    app_password = "your_16_letter_app_password"
     default_it_email = "tomail@gmail.com"
 
     if name == "":
